@@ -38,7 +38,7 @@ func rootCmd() *cobra.Command {
 	)
 	cmd := &cobra.Command{
 		Use:           "sbuild [prompt]",
-		Short:         "S Build — terminal coding agent",
+		Short:         "S Build: coding agent for Grok and other models",
 		Long:          "S Build talks to any OpenAI-compatible model and works in your repo with files and a shell.",
 		Args:          cobra.ArbitraryArgs,
 		SilenceUsage:  true,
@@ -98,7 +98,7 @@ func rootCmd() *cobra.Command {
 	cmd.AddCommand(setupCmd())
 	cmd.AddCommand(&cobra.Command{
 		Use:   "tui",
-		Short: "Старый интерфейс в терминале",
+		Short: "Terminal UI",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := config.Load(config.Flags{})
 			if err != nil {
@@ -113,7 +113,7 @@ func rootCmd() *cobra.Command {
 func setupCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "setup",
-		Short: "Выбрать ИИ и сохранить API-ключ",
+		Short: "Pick a model and save the API key",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, err := config.Load(config.Flags{})
 			if err != nil {
@@ -123,8 +123,8 @@ func setupCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Println("Конфиг записан в", cfg.Home)
-			fmt.Println("Запуск:  .\\sbuild.exe")
+			fmt.Println("Config saved to", cfg.Home)
+			fmt.Println("Run:  sbuild")
 			return nil
 		},
 	}

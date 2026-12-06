@@ -1,8 +1,14 @@
 # S Build
 
-Terminal coding agent. One binary (`sbuild`), any OpenAI-compatible model, files and shell as tools.
+A desktop app for coding with Grok.
 
-Not a fork of Grok Build — same job, own code. Default cloud provider is [SpaceXAI / xAI](https://docs.x.ai). Point `base_url` at OpenAI, OpenRouter, Ollama, Groq, DeepSeek, LM Studio, vLLM, or anything else that speaks `/v1/chat/completions`.
+Run `sbuild` in a project folder (or double-click `sbuild.exe`) and a window opens: pick a model, paste your xAI key and work with an agent that reads and edits your code and runs commands. There is also a terminal UI and a one-shot mode for scripts.
+
+Under the hood it's a coding agent in Go: one binary, files and shell as tools, MCP servers, subagents in git worktrees, hooks, plugins and skills.
+
+The default provider is [xAI](https://docs.x.ai). Point `base_url` at OpenAI, OpenRouter, Ollama, Groq, DeepSeek, LM Studio, vLLM or anything else that speaks `/v1/chat/completions`. Anthropic and Gemini are supported too.
+
+Not a fork of Grok Build: same job, own code.
 
 ## Requirements
 
@@ -23,9 +29,9 @@ Or from a clone:
 go build -o sbuild.exe ./cmd/sbuild
 ```
 
-Double-click `sbuild.exe` or `start.bat` — opens a desktop window (Edge/Chrome app mode): pick AI, paste API key, chat.
+Double-click `sbuild.exe` or `start.bat` to open the desktop window. On Windows it runs in Edge or Chrome app mode, on macOS and Linux it opens in the default browser.
 
-Terminal UI still exists: `.\sbuild.exe tui`. One-shot: `.\sbuild.exe -p "..."`.
+Terminal UI: `sbuild tui`. One-shot: `sbuild -p "..."`.
 
 Put `sbuild.exe` on your PATH, or run it from the repo root.
 
@@ -46,7 +52,7 @@ sbuild -p "summarize this repo"
 sbuild -p --yolo "run tests and fix failures"
 ```
 
-Headless `-p` prints the turn and exits. Without `-p` you get an interactive menu (which AI to use, paste API key), then the TUI.
+Headless `-p` prints the turn and exits. Without arguments you get the desktop window, where you pick the model and paste the API key.
 
 ```powershell
 cd path\to\your\project
@@ -134,7 +140,8 @@ Credential order per model: `api_key` in TOML → first non-empty `env_key` → 
 ## CLI
 
 ```
-sbuild                         # TUI in the current directory
+sbuild                         # desktop window in the current directory
+sbuild tui                     # terminal UI
 sbuild -p "prompt"             # one-shot, no TUI
 sbuild -m ollama -p "hi"       # pick a configured model
 sbuild --yolo -p "run tests"   # auto-approve edits and shell
