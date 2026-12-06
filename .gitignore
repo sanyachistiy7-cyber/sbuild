@@ -1,0 +1,27 @@
+# Binaries
+/sbuild
+/sbuild.exe
+sbuild.exe
+/bin/
+dist/
+
+# Go
+vendor/
+
+# Local agent state (never commit)
+.sbuild/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
+
+# Scratch output from test runs
+SnakeController.cs

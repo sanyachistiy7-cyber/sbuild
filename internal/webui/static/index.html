@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>S Build</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --bg2: #161b22;
+    --bg3: #1c2330;
+    --line: #2a3344;
+    --txt: #e8eef7;
+    --dim: #8b9bb4;
+    --acc: #6ea8ff;
+    --acc2: #c084fc;
+    --ok: #3dd68c;
+    --bad: #ff6b7a;
+    --warn: #f5c15e;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(1200px 600px at 10% -10%, #1a2740 0%, var(--bg) 55%);
+    color: var(--txt);
+  }
+  #app { display: flex; height: 100%; }
+  .side {
+    width: 320px; min-width: 280px;
+    background: color-mix(in srgb, var(--bg2) 88%, black);
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column;
+    padding: 22px 18px;
+  }
+  .brand { font-weight: 700; letter-spacing: .04em; font-size: 18px; }
+  .brand span { color: var(--acc); }
+  .sub { color: var(--dim); font-size: 12px; margin: 6px 0 18px; }
+  h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--dim); margin: 16px 0 8px; }
+  .plist { display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+  .pcard {
+    text-align: left; border: 1px solid var(--line); background: var(--bg3);
+    color: var(--txt); border-radius: 10px; padding: 10px 12px; cursor: pointer;
+  }
+  .pcard:hover { border-color: var(--acc); }
+  .pcard.on { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc) inset; }
+  .pcard b { display: block; font-size: 13px; }
+  .pcard i { display: block; font-style: normal; color: var(--dim); font-size: 11px; margin-top: 2px; }
+  label { display: block; font-size: 12px; color: var(--dim); margin: 12px 0 4px; }
+  input[type=text], input[type=password], input[type=url] {
+    width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--txt);
+    border-radius: 8px; padding: 8px 10px; outline: none;
+  }
+  input:focus { border-color: var(--acc); }
+  .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; color: var(--dim); }
+  button.primary {
+    margin-top: 14px; width: 100%; border: 0; border-radius: 10px; padding: 10px 12px;
+    background: linear-gradient(90deg, var(--acc), var(--acc2)); color: #081018;
+    font-weight: 700; cursor: pointer;
+  }
+  button.primary:disabled { opacity: .5; cursor: default; }
+  .status { margin-top: auto; font-size: 12px; color: var(--dim); padding-top: 14px; }
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .top {
+    padding: 14px 22px; border-bottom: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .chat { flex: 1; overflow: auto; padding: 18px 22px 8px; }
+  .msg { max-width: 820px; margin: 0 auto 14px; }
+  .msg .who { font-size: 11px; color: var(--dim); margin-bottom: 4px; }
+  .msg.user .bubble { background: #243044; }
+  .msg.bot .bubble { background: var(--bg2); }
+  .msg.tool .bubble { background: #241e12; color: var(--warn); font-size: 13px; }
+  .msg.err .bubble { background: #2a1518; color: var(--bad); }
+  .bubble { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; }
+  .composer {
+    padding: 12px 22px 18px; border-top: 1px solid var(--line);
+    display: flex; gap: 10px; max-width: 860px; width: 100%; margin: 0 auto;
+  }
+  textarea {
+    flex: 1; resize: none; height: 64px; background: var(--bg2); color: var(--txt);
+    border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none;
+    font: inherit;
+  }
+  .send {
+    width: 96px; border: 0; border-radius: 12px; background: var(--acc); color: #081018;
+    font-weight: 700; cursor: pointer;
+  }
+  .send:disabled { opacity: .4; }
+  a { color: var(--acc); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="side">
+    <div class="brand">S <span>Build</span></div>
+    <div class="sub">Приложение-агент. Выбери ИИ и, если нужно, вставь ключ.</div>
+    <h3>С компьютера</h3>
+    <div class="plist" id="pc"></div>
+    <h3>Сайт / API</h3>
+    <div class="plist" id="web"></div>
+    <label id="urlLab" class="hidden">Адрес сервера</label>
+    <input id="base" class="hidden" type="url" placeholder="http://127.0.0.1:8000/v1"/>
+    <label>Модель</label>
+    <input id="model" type="text" placeholder="id модели"/>
+    <label id="keyLab">API-ключ</label>
+    <input id="key" type="password" placeholder="вставь ключ, если есть"/>
+    <div class="row"><input type="checkbox" id="yolo" checked/> Разрешать правки и команды</div>
+    <button class="primary" id="go">Подключить и начать</button>
+    <div class="status" id="st">Не подключено</div>
+  </aside>
+  <section class="main">
+    <div class="top">
+      <div id="title">Выбери ИИ слева и нажми «Подключить»</div>
+      <div class="sub" id="cwd"></div>
+    </div>
+    <div class="chat" id="log"></div>
+    <div class="composer">
+      <textarea id="inp" placeholder="Напиши задачу…  Enter — отправить, Shift+Enter — строка" disabled></textarea>
+      <button class="send" id="send" disabled>Отправить</button>
+    </div>
+  </section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let providers = [];
+let current = null;
+let busy = false;
+
+function addMsg(kind, who, text) {
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + kind;
+  wrap.innerHTML = `<div class="who">${who}</div><div class="bubble"></div>`;
+  wrap.querySelector(".bubble").textContent = text;
+  $("log").appendChild(wrap);
+  $("log").scrollTop = $("log").scrollHeight;
+  return wrap.querySelector(".bubble");
+}
+
+async function load() {
+  const r = await fetch("/api/state");
+  const s = await r.json();
+  providers = s.providers || [];
+  $("cwd").textContent = s.cwd || "";
+  $("pc").innerHTML = "";
+  $("web").innerHTML = "";
+  providers.forEach(p => {
+    const b = document.createElement("button");
+    b.className = "pcard";
+    b.innerHTML = `<b>${p.title}</b><i>${p.hint}</i>`;
+    b.onclick = () => pick(p.id);
+    (p.group === "pc" ? $("pc") : $("web")).appendChild(b);
+  });
+  pick(s.current || "grok-4.5");
+}
+
+function pick(id) {
+  current = providers.find(p => p.id === id);
+  if (!current) return;
+  document.querySelectorAll(".pcard").forEach((el, i) => {
+    el.classList.toggle("on", providers[i] && false);
+  });
+  document.querySelectorAll(".pcard").forEach(el => {
+    el.classList.toggle("on", el.querySelector("b").textContent === current.title);
+  });
+  $("model").value = current.model_id || "";
+  $("keyLab").style.display = current.local ? "none" : "block";
+  $("key").style.display = current.local ? "none" : "block";
+  const custom = current.id === "custom";
+  $("urlLab").classList.toggle("hidden", !custom);
+  $("base").classList.toggle("hidden", !custom);
+  if (custom) $("base").value = current.base_url || "";
+  $("st").textContent = current.key_url ? ("Ключ: " + current.key_url) : (current.local ? "Ключ не нужен" : "");
+}
+
+$("go").onclick = async () => {
+  if (!current) return;
+  $("go").disabled = true;
+  $("st").textContent = "Подключаю…";
+  try {
+    const r = await fetch("/api/select", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        id: current.id,
+        api_key: $("key").value,
+        model: $("model").value,
+        base_url: $("base").value,
+        yolo: $("yolo").checked
+      })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.statusText);
+    $("st").textContent = "Готово: " + j.model;
+    $("title").textContent = current.title;
+    $("inp").disabled = false;
+    $("send").disabled = false;
+    $("inp").focus();
+    addMsg("bot", "S Build", "Подключено. Можно писать задачу.");
+  } catch (e) {
+    $("st").textContent = "Ошибка: " + e.message;
+    addMsg("err", "ошибка", e.message);
+  } finally {
+    $("go").disabled = false;
+  }
+};
+
+async function send() {
+  const text = $("inp").value.trim();
+  if (!text || busy) return;
+  busy = true;
+  $("send").disabled = true;
+  $("inp").value = "";
+  addMsg("user", "ты", text);
+  const bubble = addMsg("bot", "S Build", "");
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ message: text })
+    });
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({error: r.statusText}));
+      throw new Error(j.error || r.statusText);
+    }
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    while (true) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, {stream: true});
+      const parts = buf.split("\n\n");
+      buf = parts.pop();
+      for (const part of parts) {
+        const line = part.split("\n").filter(l => l.startsWith("data:")).map(l => l.slice(5).trim()).join("");
+        if (!line) continue;
+        const ev = JSON.parse(line);
+        if (ev.type === "text") bubble.textContent += ev.text || "";
+        if (ev.type === "tool") addMsg("tool", ev.tool || "tool", ev.detail || "");
+        if (ev.type === "error") addMsg("err", "ошибка", ev.text || "");
+      }
+      $("log").scrollTop = $("log").scrollHeight;
+    }
+  } catch (e) {
+    addMsg("err", "ошибка", e.message);
+  } finally {
+    busy = false;
+    $("send").disabled = false;
+    $("inp").focus();
+  }
+}
+
+$("send").onclick = send;
+$("inp").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+});
+setInterval(() => fetch("/api/ping").catch(() => {}), 4000);
+load().catch((e) => { $("st").textContent = e.message; });
+</script>
+</body>
+</html>
